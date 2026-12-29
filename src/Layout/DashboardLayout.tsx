@@ -48,7 +48,7 @@ export const DashboardLayout: React.FC = () => {
         <SheetContent side="left" className="w-64 p-0 bg-white">
           <Sidebar
             collapsed={false}
-            onToggleCollapse={() => {}}
+            onToggleCollapse={() => { }}
             onNavigate={() => setMobileOpen(false)}
             currentRole={currentRole}
           />

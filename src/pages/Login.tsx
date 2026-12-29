@@ -9,6 +9,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 
 import { UserRole } from "@/types/roles";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const DEMO_ACCOUNTS: { role: UserRole; label: string; email: string }[] = [
   { role: "SUPER_ADMIN", label: "Super Admin", email: "admin@mediflow.health" },
@@ -160,26 +167,30 @@ const Login: React.FC = () => {
           </form>
 
           <div className="mt-5 border-t border-slate-100 pt-4">
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Demo Credentials (Password: mediflow123)
-            </p>
-            <div className="grid grid-cols-2 gap-1.5">
-              {DEMO_ACCOUNTS.map((acc) => (
-                <button
-                  key={acc.role}
-                  type="button"
-                  onClick={() => {
-                    setEmail(acc.email);
-                    setPassword("mediflow123");
-                    toast.info(`Filled ${acc.label} (${acc.email})`);
-                  }}
-                  className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-left text-[11px] font-medium text-slate-700 hover:border-teal-300 hover:bg-teal-50/60 transition-colors"
-                >
-                  <span className="block font-semibold text-slate-900">{acc.label}</span>
-                  <span className="block truncate text-[10px] text-slate-500">{acc.email}</span>
-                </button>
-              ))}
-            </div>
+            <Label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              Quick Demo Account (Password: mediflow123)
+            </Label>
+            <Select
+              onValueChange={(val) => {
+                const acc = DEMO_ACCOUNTS.find((a) => a.role === val);
+                if (acc) {
+                  setEmail(acc.email);
+                  setPassword("mediflow123");
+                  toast.info(`Filled ${acc.label} (${acc.email})`);
+                }
+              }}
+            >
+              <SelectTrigger className="h-9 w-full bg-slate-50 border-slate-200 text-xs font-medium cursor-pointer">
+                <SelectValue placeholder="Select a demo role to auto-fill..." />
+              </SelectTrigger>
+              <SelectContent className="bg-white border border-slate-200 shadow-lg">
+                {DEMO_ACCOUNTS.map((acc) => (
+                  <SelectItem key={acc.role} value={acc.role} className="text-xs cursor-pointer">
+                    {acc.label} — {acc.email}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </CardContent>
       </Card>
