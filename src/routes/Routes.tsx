@@ -57,6 +57,10 @@ const routes = createBrowserRouter([
     children: [
       { index: true, element: <ClientDashboardPage /> },
       { path: "dashboard", element: <ClientDashboardPage /> },
+      { path: "appointments", element: <AppointmentsPage /> },
+      { path: "queue", element: <QueuePage /> },
+      { path: "reports", element: <ReportsPage /> },
+      { path: "billing", element: <BillingPage /> },
     ],
   },
 

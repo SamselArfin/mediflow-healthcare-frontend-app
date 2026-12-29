@@ -20,12 +20,15 @@ const Signup: React.FC = () => {
       toast.error("Please fill all fields (password min 6 characters).");
       return;
     }
+    const newUser = { name, email, password, role: "PATIENT" as const };
+    const existingRaw = localStorage.getItem("mediflow_registered_users");
+    const existing = existingRaw ? JSON.parse(existingRaw) : [];
     localStorage.setItem(
-      "mediflow_user",
-      JSON.stringify({ name, email, role: "PATIENT" })
+      "mediflow_registered_users",
+      JSON.stringify([...existing, newUser])
     );
-    toast.success("Account created! Welcome to MediFlow.");
-    navigate("/client-dashboard");
+    toast.success("Account created! Please sign in.");
+    navigate("/login");
   };
 
   return (

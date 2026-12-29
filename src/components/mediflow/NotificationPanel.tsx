@@ -36,7 +36,7 @@ export const NotificationPanel: React.FC<NotificationPanelProps> = ({
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 p-0 rounded-xl">
+      <PopoverContent align="end" className="w-80 p-0 rounded-xl border border-slate-200 bg-white shadow-xl">
         <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
           <div className="flex items-center gap-2">
             <span className="text-sm font-semibold text-slate-900">

@@ -37,15 +37,26 @@ const Login: React.FC = () => {
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
-      const matched = DEMO_ACCOUNTS.find(
+      const matchedDemo = DEMO_ACCOUNTS.find(
         (acc) => acc.email.toLowerCase() === email.toLowerCase()
       );
-      const role: UserRole = matched?.role ?? "SUPER_ADMIN";
+      let registeredUsers: { name: string; email: string; role: UserRole }[] = [];
+      try {
+        const raw = localStorage.getItem("mediflow_registered_users");
+        if (raw) registeredUsers = JSON.parse(raw);
+      } catch {
+        // ignore parse errors
+      }
+      const matchedRegistered = registeredUsers.find(
+        (u) => u.email.toLowerCase() === email.toLowerCase()
+      );
+      const role: UserRole = matchedDemo?.role ?? matchedRegistered?.role ?? "SUPER_ADMIN";
+      const displayLabel = matchedDemo?.label ?? (matchedRegistered ? "Patient" : "Super Admin");
       localStorage.setItem(
         "mediflow_user",
         JSON.stringify({ email, role })
       );
-      toast.success(`Signed in as ${matched?.label ?? "Super Admin"}`);
+      toast.success(`Signed in as ${displayLabel}`);
       if (role === "PATIENT") {
         navigate("/client-dashboard");
       } else if (role === "LAB_TECHNICIAN" || role === "LAB_REVIEWER") {

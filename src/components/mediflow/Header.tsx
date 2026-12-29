@@ -1,8 +1,7 @@
 import React, { useState } from "react";
-import { Menu, Search, LogOut, User, Settings } from "lucide-react";
+import { Menu, LogOut, User, Settings } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,16 +26,14 @@ import {
 
 interface HeaderProps {
   onOpenMobileMenu: () => void;
-  globalSearch: string;
-  onGlobalSearchChange: (val: string) => void;
+  globalSearch?: string;
+  onGlobalSearchChange?: (val: string) => void;
   currentRole?: UserRole;
   onRoleChange?: (role: UserRole) => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   onOpenMobileMenu,
-  globalSearch,
-  onGlobalSearchChange,
   currentRole = "SUPER_ADMIN",
   onRoleChange,
 }) => {
@@ -70,8 +67,8 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       <div className="flex items-center gap-2.5 sm:gap-3">
-        {/* Role Switcher */}
-        {onRoleChange && (
+        {/* Role Switcher (Super Admin only) */}
+        {onRoleChange && currentRole === "SUPER_ADMIN" && (
           <Select value={currentRole} onValueChange={(v) => onRoleChange(v as UserRole)}>
             <SelectTrigger className="h-9 w-[150px] bg-slate-50 border-slate-200 text-xs font-medium cursor-pointer">
               <SelectValue />
@@ -85,17 +82,6 @@ export const Header: React.FC<HeaderProps> = ({
             </SelectContent>
           </Select>
         )}
-
-        {/* Global Search */}
-        <div className="relative hidden md:block w-64">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <Input
-            value={globalSearch}
-            onChange={(e) => onGlobalSearchChange(e.target.value)}
-            placeholder="Search patients, MRN, labs..."
-            className="h-9 bg-slate-50 pl-9 text-sm border-slate-200 focus-visible:bg-white focus-visible:ring-teal-500"
-          />
-        </div>
 
         {/* Notifications */}
         <NotificationPanel
@@ -126,7 +112,7 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-52 rounded-xl">
+          <DropdownMenuContent align="end" className="w-52 rounded-xl border border-slate-200 bg-white shadow-xl">
             <DropdownMenuLabel className="text-xs text-slate-500">
               Account
             </DropdownMenuLabel>
