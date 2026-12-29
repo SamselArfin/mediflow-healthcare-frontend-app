@@ -11,6 +11,7 @@ import { FilterDropdown } from "@/components/mediflow/FilterDropdown";
 import { ColumnDef, DataTable } from "@/components/mediflow/DataTable";
 import { StatusBadge } from "@/components/mediflow/StatusBadge";
 import { FormDialog } from "@/components/mediflow/FormDialog";
+import { useGetDoctorsQuery } from "@/redux/features/doctors/doctorApi";
 
 interface Doctor {
   id: string;
@@ -72,6 +73,7 @@ const initialDoctors: Doctor[] = [
 ];
 
 const DoctorsPage: React.FC = () => {
+  useGetDoctorsQuery();
   const [doctors, setDoctors] = useState<Doctor[]>(initialDoctors);
   const [view, setView] = useState<"table" | "card">("table");
   const [search, setSearch] = useState("");

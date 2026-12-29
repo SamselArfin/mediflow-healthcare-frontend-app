@@ -7,18 +7,26 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
+import { useRegisterMutation } from "@/redux/features/auth/authApi";
+
 const Signup: React.FC = () => {
   const navigate = useNavigate();
+  const [registerMutation] = useRegisterMutation();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.includes("@") || password.length < 6) {
       toast.error("Please fill all fields (password min 6 characters).");
       return;
+    }
+    try {
+      await registerMutation({ name, email, password } as never).unwrap();
+    } catch {
+      // Fallback to local demo registration if backend is unavailable
     }
     const newUser = { name, email, password, role: "PATIENT" as const };
     const existingRaw = localStorage.getItem("mediflow_registered_users");

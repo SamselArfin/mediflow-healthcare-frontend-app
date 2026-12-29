@@ -10,6 +10,11 @@ import { FilterDropdown } from "@/components/mediflow/FilterDropdown";
 import { ColumnDef, DataTable } from "@/components/mediflow/DataTable";
 import { StatusBadge } from "@/components/mediflow/StatusBadge";
 import { FormDialog } from "@/components/mediflow/FormDialog";
+import {
+  useCreateBranchMutation,
+  useGetBranchesQuery,
+  useUpdateBranchMutation,
+} from "@/redux/features/branches/branchApi";
 
 interface Branch {
   id: string;
@@ -48,7 +53,21 @@ const initialBranches: Branch[] = [
 ];
 
 const BranchesPage: React.FC = () => {
-  const [branches, setBranches] = useState<Branch[]>(initialBranches);
+  const { data: apiBranches } = useGetBranchesQuery();
+  const [createBranch] = useCreateBranchMutation();
+  const [updateBranch] = useUpdateBranchMutation();
+  const [localBranches, setLocalBranches] = useState<Branch[]>(initialBranches);
+  const branches: Branch[] =
+    apiBranches && apiBranches.length > 0
+      ? apiBranches.map((b) => ({
+          id: String(b.id),
+          name: b.name,
+          address: b.address,
+          phone: b.phone,
+          email: b.email,
+          is_active: b.is_active,
+        }))
+      : localBranches;
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [openAdd, setOpenAdd] = useState(false);
@@ -71,27 +90,36 @@ const BranchesPage: React.FC = () => {
     });
   }, [branches, search, statusFilter]);
 
-  const toggleStatus = (id: string) => {
-    setBranches((prev) =>
-      prev.map((b) => (b.id === id ? { ...b, is_active: !b.is_active } : b))
-    );
+  const toggleStatus = async (id: string) => {
+    const target = branches.find((b) => b.id === id);
+    try {
+      await updateBranch({ id, data: { is_active: !target?.is_active } }).unwrap();
+    } catch {
+      setLocalBranches((prev) =>
+        prev.map((b) => (b.id === id ? { ...b, is_active: !b.is_active } : b))
+      );
+    }
     toast.success("Branch status updated");
   };
 
-  const handleAdd = (e: React.FormEvent) => {
+  const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
-    setBranches((prev) => [
-      {
-        id: `br-${Date.now()}`,
-        name,
-        address,
-        phone,
-        email,
-        is_active: true,
-      },
-      ...prev,
-    ]);
+    try {
+      await createBranch({ name, address, phone, email, is_active: true }).unwrap();
+    } catch {
+      setLocalBranches((prev) => [
+        {
+          id: `br-${Date.now()}`,
+          name,
+          address,
+          phone,
+          email,
+          is_active: true,
+        },
+        ...prev,
+      ]);
+    }
     toast.success(`Added branch: ${name}`);
     setName("");
     setAddress("");

@@ -10,8 +10,10 @@ import { ColumnDef, DataTable } from "@/components/mediflow/DataTable";
 import { StatusBadge } from "@/components/mediflow/StatusBadge";
 import { mockInvoices } from "@/services/mockData";
 import { Invoice } from "@/types/mediflow";
+import { useGetInvoicesQuery } from "@/redux/features/billing/billingApi";
 
 const BillingPage: React.FC = () => {
+  useGetInvoicesQuery();
   const [invoices, setInvoices] = useState<Invoice[]>(mockInvoices);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");

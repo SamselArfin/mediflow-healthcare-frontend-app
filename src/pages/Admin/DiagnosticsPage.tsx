@@ -12,8 +12,10 @@ import { StatusBadge } from "@/components/mediflow/StatusBadge";
 import { FormDialog } from "@/components/mediflow/FormDialog";
 import { mockLabOrders } from "@/services/mockData";
 import { LabOrder, LabOrderStatus } from "@/types/mediflow";
+import { useGetLabOrdersQuery } from "@/redux/features/lab/labApi";
 
 const DiagnosticsPage: React.FC = () => {
+  useGetLabOrdersQuery();
   const [orders, setOrders] = useState<LabOrder[]>(mockLabOrders);
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("ALL");

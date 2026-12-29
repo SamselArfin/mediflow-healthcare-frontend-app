@@ -29,9 +29,11 @@ import {
   mockLabOrders,
   monthlyDiagnosticData,
 } from "@/services/mockData";
+import { useGetDashboardOverviewQuery } from "@/redux/features/dashboard/dashboardApi";
 
 const AdminDashboardPage: React.FC = () => {
   const navigate = useNavigate();
+  const { data: overview } = useGetDashboardOverviewQuery();
 
   return (
     <div className="space-y-6">
@@ -62,7 +64,7 @@ const AdminDashboardPage: React.FC = () => {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           title="Total Active Patients"
-          value="1,284"
+          value={overview?.totalPatients?.toLocaleString() ?? "1,284"}
           change="+12.4%"
           trend="up"
           icon={Users}
@@ -70,7 +72,7 @@ const AdminDashboardPage: React.FC = () => {
         />
         <StatCard
           title="Today's Appointments"
-          value="42"
+          value={overview?.todayAppointments?.toLocaleString() ?? "42"}
           change="+6.2%"
           trend="up"
           icon={CalendarDays}
@@ -78,7 +80,7 @@ const AdminDashboardPage: React.FC = () => {
         />
         <StatCard
           title="Pending Lab Orders"
-          value="18"
+          value={overview?.pendingReports?.toLocaleString() ?? "18"}
           change="-4.1%"
           trend="down"
           icon={FlaskConical}

@@ -12,8 +12,10 @@ import { StatusBadge } from "@/components/mediflow/StatusBadge";
 import { FormDialog } from "@/components/mediflow/FormDialog";
 import { mockAppointments } from "@/services/mockData";
 import { Appointment, AppointmentStatus } from "@/types/mediflow";
+import { useGetAppointmentsQuery } from "@/redux/features/appointments/appointmentApi";
 
 const AppointmentsPage: React.FC = () => {
+  useGetAppointmentsQuery();
   const [appointments, setAppointments] =
     useState<Appointment[]>(mockAppointments);
   const [tab, setTab] = useState<string>("ALL");

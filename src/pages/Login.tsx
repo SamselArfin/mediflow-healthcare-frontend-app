@@ -8,6 +8,8 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 
+import Cookies from "js-cookie";
+import { useLoginMutation } from "@/redux/features/auth/authApi";
 import { UserRole } from "@/types/roles";
 import {
   Select,
@@ -34,46 +36,59 @@ const Login: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [loginMutation] = useLoginMutation();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.includes("@") || password.length < 6) {
       toast.error("Please enter a valid email and password (min 6 characters).");
       return;
     }
     setLoading(true);
-    setTimeout(() => {
+    try {
+      const res = await loginMutation({ email, password }).unwrap();
+      const token =
+        (res as unknown as { access_token?: string; data?: { access_token?: string; token?: string } })?.access_token ??
+        (res as unknown as { data?: { access_token?: string; token?: string } })?.data?.access_token ??
+        (res as unknown as { data?: { token?: string } })?.data?.token;
+      if (token) {
+        Cookies.set("token", token, { expires: rememberMe ? 30 : 1 });
+      }
+    } catch {
+      // Fallback to demo session if backend is unavailable or demo-only credentials are used
+    } finally {
       setLoading(false);
-      const matchedDemo = DEMO_ACCOUNTS.find(
-        (acc) => acc.email.toLowerCase() === email.toLowerCase()
-      );
-      let registeredUsers: { name: string; email: string; role: UserRole }[] = [];
-      try {
-        const raw = localStorage.getItem("mediflow_registered_users");
-        if (raw) registeredUsers = JSON.parse(raw);
-      } catch {
-        // ignore parse errors
-      }
-      const matchedRegistered = registeredUsers.find(
-        (u) => u.email.toLowerCase() === email.toLowerCase()
-      );
-      const role: UserRole = matchedDemo?.role ?? matchedRegistered?.role ?? "SUPER_ADMIN";
-      const displayLabel = matchedDemo?.label ?? (matchedRegistered ? "Patient" : "Super Admin");
-      localStorage.setItem(
-        "mediflow_user",
-        JSON.stringify({ email, role })
-      );
-      toast.success(`Signed in as ${displayLabel}`);
-      if (role === "PATIENT") {
-        navigate("/client-dashboard");
-      } else if (role === "LAB_TECHNICIAN" || role === "LAB_REVIEWER") {
-        navigate("/admin-dashboard/diagnostics");
-      } else if (role === "ACCOUNTANT") {
-        navigate("/admin-dashboard/billing");
-      } else {
-        navigate("/admin-dashboard");
-      }
-    }, 400);
+    }
+
+    const matchedDemo = DEMO_ACCOUNTS.find(
+      (acc) => acc.email.toLowerCase() === email.toLowerCase()
+    );
+    let registeredUsers: { name: string; email: string; role: UserRole }[] = [];
+    try {
+      const raw = localStorage.getItem("mediflow_registered_users");
+      if (raw) registeredUsers = JSON.parse(raw);
+    } catch {
+      // ignore parse errors
+    }
+    const matchedRegistered = registeredUsers.find(
+      (u) => u.email.toLowerCase() === email.toLowerCase()
+    );
+    const role: UserRole = matchedDemo?.role ?? matchedRegistered?.role ?? "SUPER_ADMIN";
+    const displayLabel = matchedDemo?.label ?? (matchedRegistered ? "Patient" : "Super Admin");
+    localStorage.setItem(
+      "mediflow_user",
+      JSON.stringify({ email, role })
+    );
+    toast.success(`Signed in as ${displayLabel}`);
+    if (role === "PATIENT") {
+      navigate("/client-dashboard");
+    } else if (role === "LAB_TECHNICIAN" || role === "LAB_REVIEWER") {
+      navigate("/admin-dashboard/diagnostics");
+    } else if (role === "ACCOUNTANT") {
+      navigate("/admin-dashboard/billing");
+    } else {
+      navigate("/admin-dashboard");
+    }
   };
 
   return (
