@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
-import { Sidebar } from "./Sidebar";
-import { Header } from "./Header";
+import { Sidebar } from "@/components/mediflow/Sidebar";
+import { Header } from "@/components/mediflow/Header";
 import { UserRole } from "@/types/roles";
 
 export const DashboardLayout: React.FC = () => {
@@ -10,7 +10,18 @@ export const DashboardLayout: React.FC = () => {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [globalSearch, setGlobalSearch] = useState("");
-  const [currentRole, setCurrentRole] = useState<UserRole>("SUPER_ADMIN");
+  const [currentRole, setCurrentRole] = useState<UserRole>(() => {
+    try {
+      const saved = localStorage.getItem("mediflow_user");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed?.role) return parsed.role as UserRole;
+      }
+    } catch {
+      // ignore parse errors
+    }
+    return "SUPER_ADMIN";
+  });
 
   const handleRoleChange = (role: UserRole) => {
     setCurrentRole(role);

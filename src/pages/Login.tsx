@@ -8,6 +8,18 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 
+import { UserRole } from "@/types/roles";
+
+const DEMO_ACCOUNTS: { role: UserRole; label: string; email: string }[] = [
+  { role: "SUPER_ADMIN", label: "Super Admin", email: "admin@mediflow.health" },
+  { role: "RECEPTIONIST", label: "Receptionist", email: "reception@mediflow.health" },
+  { role: "DOCTOR", label: "Doctor", email: "doctor@mediflow.health" },
+  { role: "LAB_TECHNICIAN", label: "Lab Tech", email: "labtech@mediflow.health" },
+  { role: "LAB_REVIEWER", label: "Lab Reviewer", email: "reviewer@mediflow.health" },
+  { role: "ACCOUNTANT", label: "Accountant", email: "accounts@mediflow.health" },
+  { role: "PATIENT", label: "Patient", email: "patient@mediflow.health" },
+];
+
 const Login: React.FC = () => {
   const navigate = useNavigate();
   const [email, setEmail] = useState("admin@mediflow.health");
@@ -25,12 +37,24 @@ const Login: React.FC = () => {
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
+      const matched = DEMO_ACCOUNTS.find(
+        (acc) => acc.email.toLowerCase() === email.toLowerCase()
+      );
+      const role: UserRole = matched?.role ?? "SUPER_ADMIN";
       localStorage.setItem(
         "mediflow_user",
-        JSON.stringify({ email, role: "SUPER_ADMIN" })
+        JSON.stringify({ email, role })
       );
-      toast.success("Signed in to MediFlow");
-      navigate("/admin-dashboard");
+      toast.success(`Signed in as ${matched?.label ?? "Super Admin"}`);
+      if (role === "PATIENT") {
+        navigate("/client-dashboard");
+      } else if (role === "LAB_TECHNICIAN" || role === "LAB_REVIEWER") {
+        navigate("/admin-dashboard/diagnostics");
+      } else if (role === "ACCOUNTANT") {
+        navigate("/admin-dashboard/billing");
+      } else {
+        navigate("/admin-dashboard");
+      }
     }, 400);
   };
 
@@ -123,6 +147,29 @@ const Login: React.FC = () => {
               </Link>
             </p>
           </form>
+
+          <div className="mt-5 border-t border-slate-100 pt-4">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              Demo Credentials (Password: mediflow123)
+            </p>
+            <div className="grid grid-cols-2 gap-1.5">
+              {DEMO_ACCOUNTS.map((acc) => (
+                <button
+                  key={acc.role}
+                  type="button"
+                  onClick={() => {
+                    setEmail(acc.email);
+                    setPassword("mediflow123");
+                    toast.info(`Filled ${acc.label} (${acc.email})`);
+                  }}
+                  className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-left text-[11px] font-medium text-slate-700 hover:border-teal-300 hover:bg-teal-50/60 transition-colors"
+                >
+                  <span className="block font-semibold text-slate-900">{acc.label}</span>
+                  <span className="block truncate text-[10px] text-slate-500">{acc.email}</span>
+                </button>
+              ))}
+            </div>
+          </div>
         </CardContent>
       </Card>
     </div>

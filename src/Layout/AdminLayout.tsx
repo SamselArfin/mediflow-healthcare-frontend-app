@@ -1,4 +1,4 @@
-import { DashboardLayout } from "@/components/mediflow/DashboardLayout";
+import { DashboardLayout } from "./DashboardLayout";
 
 const AdminLayout = () => {
   return <DashboardLayout />;
