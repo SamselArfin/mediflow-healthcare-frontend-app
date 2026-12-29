@@ -1,12 +1,15 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 import App from "../App";
 import NotFound from "../pages/NotFound";
-import Home from "../pages/Home";
 import Signup from "@/pages/Signup";
 
 import AdminLayout from "@/Layout/AdminLayout";
 
 import AdminDashboardPage from "@/pages/Admin/AdminDashboardPage";
+import PatientsPage from "@/pages/Admin/PatientsPage";
+import AppointmentsPage from "@/pages/Admin/AppointmentsPage";
+import DiagnosticsPage from "@/pages/Admin/DiagnosticsPage";
+import BillingPage from "@/pages/Admin/BillingPage";
 import SettingsPage from "@/pages/Admin/SettingsPage";
 import ClientDashboardPage from "@/pages/Client/ClientDashboardPage";
 import ClientLayout from "@/Layout/ClientLayout";
@@ -17,15 +20,9 @@ const routes = createBrowserRouter([
     element: <App />,
     children: [
       {
-        // path: "/",
         index: true,
-        element: <Home />,
+        element: <Navigate to="/admin-dashboard" replace />,
       },
-
-      // {
-      //   path: "/login",
-      //   element: <Login />,
-      // },
       {
         path: "/signup",
         element: <Signup />,
@@ -54,7 +51,10 @@ const routes = createBrowserRouter([
     children: [
       { index: true, element: <AdminDashboardPage /> },
       { path: "dashboard", element: <AdminDashboardPage /> },
-
+      { path: "patients", element: <PatientsPage /> },
+      { path: "appointments", element: <AppointmentsPage /> },
+      { path: "diagnostics", element: <DiagnosticsPage /> },
+      { path: "billing", element: <BillingPage /> },
       { path: "settings", element: <SettingsPage /> },
     ],
   },
