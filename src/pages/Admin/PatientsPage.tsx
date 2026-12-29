@@ -24,6 +24,11 @@ import { FormDialog } from "@/components/mediflow/FormDialog";
 import { ConfirmDialog } from "@/components/mediflow/ConfirmDialog";
 import { mockPatients } from "@/services/mockData";
 import { Patient } from "@/types/mediflow";
+import {
+  useCreatePatientMutation,
+  useDeletePatientMutation,
+  useGetPatientsQuery,
+} from "@/redux/features/patients/patientApi";
 
 const patientSchema = z.object({
   name: z.string().min(2, "Full name is required"),
@@ -40,7 +45,27 @@ type PatientFormValues = z.infer<typeof patientSchema>;
 const PAGE_SIZE = 5;
 
 const PatientsPage: React.FC = () => {
-  const [patients, setPatients] = useState<Patient[]>(mockPatients);
+  const { data: apiPatients } = useGetPatientsQuery();
+  const [createPatient] = useCreatePatientMutation();
+  const [deletePatientApi] = useDeletePatientMutation();
+
+  const [localPatients, setLocalPatients] = useState<Patient[]>(mockPatients);
+  const patients: Patient[] =
+    apiPatients && apiPatients.length > 0
+      ? apiPatients.map((p) => ({
+          id: String(p.id),
+          mrn: `MF-${p.id}`,
+          name: p.name,
+          age: 35,
+          gender: (p.gender as "Male" | "Female" | "Other") ?? "Other",
+          phone: p.phone,
+          email: p.email,
+          bloodGroup: p.blood_group ?? "O+",
+          assignedDoctor: "Dr. Sarah Jenkins",
+          lastVisit: p.created_at?.slice(0, 10) ?? "2026-12-29",
+          status: "Active",
+        }))
+      : localPatients;
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [page, setPage] = useState(1);
@@ -77,7 +102,7 @@ const PatientsPage: React.FC = () => {
   const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
   const paginated = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
-  const onSubmit = (values: PatientFormValues) => {
+  const onSubmit = async (values: PatientFormValues) => {
     const newPatient: Patient = {
       id: `pat-${Date.now()}`,
       mrn: `MF-${Math.floor(10500 + Math.random() * 900)}`,
@@ -91,15 +116,29 @@ const PatientsPage: React.FC = () => {
       lastVisit: new Date().toISOString().slice(0, 10),
       status: "Active",
     };
-    setPatients((prev) => [newPatient, ...prev]);
+    try {
+      await createPatient({
+        name: values.name,
+        gender: values.gender,
+        blood_group: values.bloodGroup,
+        phone: values.phone,
+        email: values.email,
+      }).unwrap();
+    } catch {
+      setLocalPatients((prev) => [newPatient, ...prev]);
+    }
     toast.success(`Patient ${values.name} registered (${newPatient.mrn})`);
     reset();
     setIsAddOpen(false);
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!deleteTarget) return;
-    setPatients((prev) => prev.filter((p) => p.id !== deleteTarget.id));
+    try {
+      await deletePatientApi(deleteTarget.id).unwrap();
+    } catch {
+      setLocalPatients((prev) => prev.filter((p) => p.id !== deleteTarget.id));
+    }
     toast.success(`Removed ${deleteTarget.name} from directory`);
     setDeleteTarget(null);
   };

@@ -13,7 +13,10 @@ const rawBaseQuery = fetchBaseQuery({
   prepareHeaders: (headers) => {
     const token = Cookies.get("token");
     if (token) {
-      headers.set("Authorization", `${token}`);
+      headers.set(
+        "Authorization",
+        token.startsWith("Bearer ") ? token : `Bearer ${token}`
+      );
     }
     headers.set("Content-Type", "application/json");
     return headers;
@@ -50,6 +53,16 @@ const baseQueryWithErrorHandler: typeof rawBaseQuery = async (
 export const baseApi = createApi({
   reducerPath: "baseApi",
   baseQuery: baseQueryWithErrorHandler,
-  tagTypes: ["User"],
+  tagTypes: [
+    "User",
+    "Branch",
+    "Patient",
+    "Doctor",
+    "Appointment",
+    "Lab",
+    "Billing",
+    "Dashboard",
+    "Prescription",
+  ],
   endpoints: () => ({}),
 });
