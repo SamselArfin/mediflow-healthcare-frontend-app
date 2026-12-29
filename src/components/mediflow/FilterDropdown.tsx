@@ -29,10 +29,10 @@ export const FilterDropdown: React.FC<FilterDropdownProps> = ({
 }) => {
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger className={`h-9 bg-white border-slate-200 text-sm ${className}`}>
+      <SelectTrigger className={`h-9 bg-white border-slate-200 text-sm cursor-pointer ${className}`}>
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent className="bg-white border border-slate-200 shadow-lg">
         {options.map((opt) => (
           <SelectItem key={opt.value} value={opt.value}>
             {opt.label}

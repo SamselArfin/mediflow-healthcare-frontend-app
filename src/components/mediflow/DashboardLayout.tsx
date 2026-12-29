@@ -1,13 +1,25 @@
 import React, { useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useNavigate } from "react-router-dom";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Sidebar } from "./Sidebar";
 import { Header } from "./Header";
+import { UserRole } from "@/types/roles";
 
 export const DashboardLayout: React.FC = () => {
+  const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [globalSearch, setGlobalSearch] = useState("");
+  const [currentRole, setCurrentRole] = useState<UserRole>("SUPER_ADMIN");
+
+  const handleRoleChange = (role: UserRole) => {
+    setCurrentRole(role);
+    if (role === "PATIENT") {
+      navigate("/client-dashboard");
+    } else {
+      navigate("/admin-dashboard");
+    }
+  };
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-slate-50">
@@ -16,16 +28,18 @@ export const DashboardLayout: React.FC = () => {
         <Sidebar
           collapsed={collapsed}
           onToggleCollapse={() => setCollapsed((prev) => !prev)}
+          currentRole={currentRole}
         />
       </div>
 
       {/* Mobile Sidebar */}
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="left" className="w-64 p-0">
+        <SheetContent side="left" className="w-64 p-0 bg-white">
           <Sidebar
             collapsed={false}
             onToggleCollapse={() => {}}
             onNavigate={() => setMobileOpen(false)}
+            currentRole={currentRole}
           />
         </SheetContent>
       </Sheet>
@@ -36,6 +50,8 @@ export const DashboardLayout: React.FC = () => {
           onOpenMobileMenu={() => setMobileOpen(true)}
           globalSearch={globalSearch}
           onGlobalSearchChange={setGlobalSearch}
+          currentRole={currentRole}
+          onRoleChange={handleRoleChange}
         />
         <main className="flex-1 overflow-y-auto p-4 lg:p-6">
           <div className="mx-auto max-w-7xl">

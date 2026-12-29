@@ -1,175 +1,116 @@
-import signupphoto from "@/assets/photo/signup.svg";
-import { useState } from "react";
-import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Activity, Eye, EyeOff, Lock, Mail, User } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
-const Signup = () => {
+const Signup: React.FC = () => {
+  const navigate = useNavigate();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [retypePassword, setRetypePassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [showRetypePassword, setShowRetypePassword] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim() || !email.includes("@") || password.length < 6) {
+      toast.error("Please fill all fields (password min 6 characters).");
+      return;
+    }
+    localStorage.setItem(
+      "mediflow_user",
+      JSON.stringify({ name, email, role: "PATIENT" })
+    );
+    toast.success("Account created! Welcome to MediFlow.");
+    navigate("/client-dashboard");
+  };
 
   return (
-    <div className="min-h-screen flex items-center justify-center  text-white">
-      <div className="max-w-5xl w-full   flex overflow-hidden">
-        {/* Left Side - Image */}
-        <div className="hidden md:flex w-1/2  items-center justify-center">
-          <img
-            src={signupphoto}
-            className="h-full w-full object-cover rounded-l-xl rounded-r-xl"
-          />
-        </div>
-
-        {/* Right Side - Form */}
-        <div className="w-full md:w-1/2 p-10 flex flex-col justify-center">
-          <h2 className="text-2xl md:text-3xl lg:text-4xl font-sans mb-2">
-            CREATE YOUR ACCOUNT
-          </h2>
-          <p className="text-gray-400 mb-6 text-sm">
-            Sign up to get started and access your dashboard and features.
-          </p>
-
-          <form className="space-y-4">
-            {/* Full Name */}
-
-            <div className="flex flex-col mb-4">
-              <label htmlFor="name" className="text-white font-sans mb-2">
-                Full Name
-              </label>
-              <input
-                type="text"
-                placeholder="Full Name"
-                className="w-full px-4 py-3 rounded-[20px] bg-[#0F2B2E] text-white focus:ring-2 focus:ring-sky-300 outline-none"
-              />
-            </div>
-
-            {/* Phone */}
-
-            <div className="flex flex-col mb-4">
-              <label htmlFor="number" className="text-white font-sans mb-2">
-                Phone Number
-              </label>
-
-              <div className="flex items-center space-x-2">
-                <input
-                  type="tel"
-                  placeholder="Phone Number"
-                  className="w-full px-4 py-3 rounded-[20px] bg-[#0F2B2E] text-white focus:ring-2 focus:ring-sky-300 outline-none"
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
+      <Card className="w-full max-w-md rounded-2xl border border-slate-200 bg-white shadow-lg">
+        <CardHeader className="space-y-2 text-center pb-4">
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-teal-600 text-white shadow-xs">
+            <Activity className="h-6 w-6" />
+          </div>
+          <CardTitle className="text-xl font-bold text-slate-900">
+            Create MediFlow Account
+          </CardTitle>
+          <CardDescription className="text-sm text-slate-500">
+            Register to access appointments, live queue, and lab reports
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <Label htmlFor="reg-name">Full Name</Label>
+              <div className="relative mt-1">
+                <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Input
+                  id="reg-name"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Eleanor Vance"
+                  className="pl-9 bg-white border-slate-200"
                 />
               </div>
             </div>
 
-            {/* Email */}
-            <div className="flex flex-col mb-4">
-              <label htmlFor="email" className="text-white font-sans mb-2">
-                Email
-              </label>
-
-              <input
-                type="email"
-                placeholder="Email"
-                className="w-full px-4 py-3 rounded-[20px] bg-[#0F2B2E] text-white focus:ring-2 focus:ring-sky-300 outline-none"
-              />
+            <div>
+              <Label htmlFor="reg-email">Email Address</Label>
+              <div className="relative mt-1">
+                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Input
+                  id="reg-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="eleanor@example.com"
+                  className="pl-9 bg-white border-slate-200"
+                />
+              </div>
             </div>
-            {/* Password */}
 
-            <div className="flex flex-col mb-4">
-              <label htmlFor="password" className="text-white font-sans mb-2">
-                Password
-              </label>
-
-              <div className="relative w-full">
-                <input
-                  id="password"
+            <div>
+              <Label htmlFor="reg-pass">Password</Label>
+              <div className="relative mt-1">
+                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Input
+                  id="reg-pass"
                   type={showPassword ? "text" : "password"}
-                  placeholder="Enter your password"
+                  required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-4 py-3 pr-12 rounded-[20px] bg-[#0F2B2E] text-white placeholder-gray-400 
-                       focus:ring-2 focus:ring-sky-300 focus:border-sky-300 outline-none 
-                       transition-all duration-300 shadow-sm hover:shadow-md"
+                  placeholder="Min 6 characters"
+                  className="pl-9 pr-10 bg-white border-slate-200"
                 />
-
-                {/* Show eye only if password is not empty */}
-                {password && (
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-3 flex items-center text-gray-400 
-                         hover:text-white transition-colors duration-200 focus:outline-none cursor-pointer"
-                    aria-label={
-                      showPassword ? "Hide password" : "Show password"
-                    }
-                  >
-                    {showPassword ? (
-                      <AiOutlineEyeInvisible size={22} />
-                    ) : (
-                      <AiOutlineEye size={22} />
-                    )}
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
               </div>
             </div>
 
-            {/* Re-type Password */}
-            <div className="flex flex-col mb-4">
-              <label
-                htmlFor="retypePassword"
-                className="text-white font-sans mb-2"
-              >
-                Re-type Password
-              </label>
-              <div className="relative w-full">
-                <input
-                  id="retypePassword"
-                  type={showRetypePassword ? "text" : "password"}
-                  placeholder="Re-enter your password"
-                  value={retypePassword}
-                  onChange={(e) => setRetypePassword(e.target.value)}
-                  className="w-full px-4 py-3 pr-12 rounded-[20px] bg-[#0F2B2E] text-white placeholder-gray-400 
-                       focus:ring-2 focus:ring-sky-300 focus:border-sky-300 outline-none 
-                       transition-all duration-300 shadow-sm hover:shadow-md"
-                />
+            <Button type="submit" className="w-full bg-teal-600 text-white hover:bg-teal-700">
+              Create Account
+            </Button>
 
-                {/* Show eye only if retype password is not empty */}
-                {retypePassword && (
-                  <button
-                    type="button"
-                    onClick={() => setShowRetypePassword(!showRetypePassword)}
-                    className="absolute inset-y-0 right-3 flex items-center text-gray-400 
-                         hover:text-white transition-colors duration-200 focus:outline-none cursor-pointer"
-                    aria-label={
-                      showRetypePassword
-                        ? "Hide retype password"
-                        : "Show retype password"
-                    }
-                  >
-                    {showRetypePassword ? (
-                      <AiOutlineEyeInvisible size={22} />
-                    ) : (
-                      <AiOutlineEye size={22} />
-                    )}
-                  </button>
-                )}
-              </div>
-            </div>
-            {/* Register Button */}
-            <button
-              type="submit"
-              className="w-full bg-[#346778] text-white hover:bg-[#114050] font-sans py-3 rounded-[20px] transition cursor-pointer"
-            >
-              Register
-            </button>
+            <p className="text-center text-xs text-slate-500 pt-1">
+              Already have an account?{" "}
+              <Link to="/login" className="font-medium text-teal-600 hover:text-teal-700">
+                Sign in
+              </Link>
+            </p>
           </form>
-
-          {/* Login Redirect */}
-          <p className="text-sm text-gray-400 mt-4 text-center">
-            Already have an account?
-            <a href="/login" className="text-blue-400 hover:text-sky-300 ml-1">
-              Log In
-            </a>
-          </p>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 };

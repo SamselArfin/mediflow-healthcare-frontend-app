@@ -2,23 +2,34 @@ import React from "react";
 import { NavLink } from "react-router-dom";
 import {
   Activity,
+  Building2,
   CalendarDays,
   CreditCard,
+  FileCheck2,
   FlaskConical,
   LayoutDashboard,
+  ListOrdered,
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
+  ShieldCheck,
+  Stethoscope,
   Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ROLE_ALLOWED_PATHS, UserRole } from "@/types/roles";
 
 export const navItems = [
   { label: "Overview", to: "/admin-dashboard", icon: LayoutDashboard, end: true },
+  { label: "Branches", to: "/admin-dashboard/branches", icon: Building2 },
   { label: "Patients", to: "/admin-dashboard/patients", icon: Users },
+  { label: "Doctors", to: "/admin-dashboard/doctors", icon: Stethoscope },
   { label: "Appointments", to: "/admin-dashboard/appointments", icon: CalendarDays },
+  { label: "Live Queue", to: "/admin-dashboard/queue", icon: ListOrdered },
   { label: "Lab & Diagnostics", to: "/admin-dashboard/diagnostics", icon: FlaskConical },
+  { label: "Medical Reports", to: "/admin-dashboard/reports", icon: FileCheck2 },
   { label: "Billing", to: "/admin-dashboard/billing", icon: CreditCard },
+  { label: "Audit Logs", to: "/admin-dashboard/audit-logs", icon: ShieldCheck },
   { label: "Settings", to: "/admin-dashboard/settings", icon: Settings },
 ];
 
@@ -26,13 +37,17 @@ interface SidebarProps {
   collapsed: boolean;
   onToggleCollapse: () => void;
   onNavigate?: () => void;
+  currentRole?: UserRole;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
   collapsed,
   onToggleCollapse,
   onNavigate,
+  currentRole = "SUPER_ADMIN",
 }) => {
+  const allowed = ROLE_ALLOWED_PATHS[currentRole] ?? ROLE_ALLOWED_PATHS.SUPER_ADMIN;
+  const visibleItems = navItems.filter((item) => allowed.includes(item.to));
   return (
     <aside
       className={cn(
@@ -73,7 +88,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Navigation */}
       <nav className="flex-1 space-y-1 p-3">
-        {navItems.map((item) => (
+        {visibleItems.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
